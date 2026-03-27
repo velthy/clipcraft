@@ -1,121 +1,82 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useEffect } from 'react';
+import { useCanvasSize } from '@/hooks/useCanvasSize';
+import { useStore } from '@/store';
+import { EditorCanvas } from '@/components/canvas/EditorCanvas';
+import { CodeOutput } from '@/components/code/CodeOutput';
+import { ClipPathTypeSelector } from '@/components/sidebar/ClipPathTypeSelector';
+import { ShapePresets } from '@/components/sidebar/ShapePresets';
+import { PreviewSizeControls } from '@/components/sidebar/PreviewSizeControls';
+import { BackgroundControls } from '@/components/sidebar/BackgroundControls';
+import { InsetControls } from '@/components/sidebar/InsetControls';
+import { CanvasToolbar } from '@/components/sidebar/CanvasToolbar';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { Separator } from '@/components/ui/separator';
+import { Scissors } from 'lucide-react';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const containerRef = useCanvasSize();
+  const undo = useStore(s => s.undo);
+  const redo = useStore(s => s.redo);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          redo();
+        } else {
+          undo();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [undo, redo]);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="flex h-screen flex-col bg-background text-foreground">
+      {/* Header */}
+      <header className="flex items-center justify-between border-b border-border px-6 py-3">
+        <div className="flex items-center gap-2">
+          <Scissors className="h-5 w-5 text-primary" />
+          <h1 className="text-lg font-semibold tracking-tight">Clipcraft</h1>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
+        <div className="flex items-center gap-2">
+          <CanvasToolbar />
+          <div className="h-4 w-px bg-border" />
+          <ThemeToggle />
         </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+      </header>
+
+      {/* Main Content */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Editor Panel (Left) */}
+        <div
+          ref={containerRef}
+          className="flex flex-1 flex-col items-center justify-center p-6"
         >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <EditorCanvas />
+          <div className="w-full max-w-xl">
+            <CodeOutput />
+          </div>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {/* Sidebar (Right) */}
+        <aside className="w-72 shrink-0 overflow-y-auto border-l border-border bg-card p-4">
+          <div className="space-y-5">
+            <ClipPathTypeSelector />
+            <Separator />
+            <ShapePresets />
+            <Separator />
+            <InsetControls />
+            <PreviewSizeControls />
+            <Separator />
+            <BackgroundControls />
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;
