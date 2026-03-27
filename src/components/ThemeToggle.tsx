@@ -8,7 +8,7 @@ import {
 import { useTheme } from '@/hooks/useTheme';
 
 export function ThemeToggle() {
-  const { theme, resolved, setTheme } = useTheme();
+  const { resolved, setTheme } = useTheme();
 
   const icon = resolved === 'dark'
     ? <Moon className="h-4 w-4" />

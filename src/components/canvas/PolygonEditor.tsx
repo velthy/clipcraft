@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useStore } from '@/store';
-import { percentToPixel, pixelToPercent, distanceToSegment, projectPointOnSegment } from '@/lib/geometry';
+import { percentToPixel, distanceToSegment, projectPointOnSegment } from '@/lib/geometry';
 import { DraggablePoint } from './DraggablePoint';
 
 interface PolygonEditorProps {

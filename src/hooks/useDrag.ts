@@ -32,7 +32,6 @@ export function useDrag({ onDrag, onDragStart, onDragEnd, containerRef, clampToC
     // The SVG has HANDLE_OVERFLOW padding on each side (14px in viewBox units).
     // We need to map from the full SVG rect to the inner canvas area (0-100%).
     const viewBoxWidth = canvas.width + 28; // width + 2 * HANDLE_OVERFLOW
-    const viewBoxHeight = canvas.height + 28;
     const pxPerUnit = rect.width / viewBoxWidth;
     const offsetPx = 14 * pxPerUnit; // padding in screen pixels
 
