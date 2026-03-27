@@ -36,7 +36,7 @@ function App() {
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       {/* Header */}
-      <header className="flex items-center justify-between border-b border-border px-6 py-3">
+      <header className="flex items-center justify-between border-b border-border px-4 py-3 lg:px-6">
         <div className="flex items-center gap-2">
           <Scissors className="h-5 w-5 text-primary" />
           <h1 className="text-lg font-semibold tracking-tight">Clipcraft</h1>
@@ -49,11 +49,11 @@ function App() {
       </header>
 
       {/* Main Content */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Editor Panel (Left) */}
+      <div className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+        {/* Editor Panel */}
         <div
           ref={containerRef}
-          className="flex flex-1 flex-col items-center justify-center p-6"
+          className="flex shrink-0 flex-col items-center p-4 lg:flex-1 lg:justify-center lg:p-6"
         >
           <EditorCanvas />
           <div className="w-full max-w-xl">
@@ -61,8 +61,8 @@ function App() {
           </div>
         </div>
 
-        {/* Sidebar (Right) */}
-        <aside className="w-72 shrink-0 overflow-y-auto border-l border-border bg-card p-4">
+        {/* Sidebar */}
+        <aside className="w-full shrink-0 border-t border-border bg-card p-4 lg:w-72 lg:overflow-y-auto lg:border-t-0 lg:border-l">
           <div className="space-y-5">
             <ClipPathTypeSelector />
             <Separator />

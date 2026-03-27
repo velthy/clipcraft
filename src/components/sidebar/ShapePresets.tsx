@@ -9,7 +9,7 @@ export function ShapePresets() {
   return (
     <div>
       <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">Presets</h3>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-2 lg:grid-cols-3">
         {presets.map(preset => {
           const css = clipPathToCss(preset.shape);
           const isActive = activePresetId === preset.id;

@@ -12,9 +12,11 @@ export function useCanvasSize() {
     const observer = new ResizeObserver(entries => {
       const entry = entries[0];
       if (!entry) return;
-      const { width, height } = entry.contentRect;
-      // Leave space for code output (~100px) and padding
-      const size = Math.min(width - 48, height - 140, 500);
+      const { width } = entry.contentRect;
+      const isMobile = width < 768;
+      const size = isMobile
+        ? Math.min(width - 32, 350)
+        : Math.min(width - 48, 500);
       if (size > 0) setCanvasSize(size, size);
     });
 
