@@ -7,7 +7,8 @@
       "Bash(npx tsc:*)",
       "mcp__Claude_Preview__preview_start",
       "Bash(npx shadcn@latest add dropdown-menu -y)",
-      "Bash(git init:*)"
+      "Bash(git init:*)",
+      "Bash(npm run:*)"
     ]
   }
 }

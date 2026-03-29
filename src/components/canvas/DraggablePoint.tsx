@@ -38,6 +38,7 @@ export function DraggablePoint({
         cy={y}
         r={12}
         fill="transparent"
+        style={{ touchAction: 'none' }}
         className="cursor-grab active:cursor-grabbing"
         {...dragHandlers}
       />
