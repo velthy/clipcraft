@@ -79,7 +79,7 @@ export function CodeOutput() {
           />
         ) : (
           <div
-            className="cursor-text p-3 pr-12 break-all"
+            className="cursor-text overflow-x-auto p-3 pr-12 whitespace-nowrap"
             onClick={handleStartEdit}
           >
             <span className="text-muted-foreground">clip-path: </span>
@@ -87,14 +87,16 @@ export function CodeOutput() {
             <span className="text-muted-foreground">;</span>
           </div>
         )}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="absolute top-1.5 right-1.5 h-8 w-8"
-          onClick={handleCopy}
-        >
-          {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-        </Button>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex w-16 items-center justify-end bg-gradient-to-l from-muted/80 to-transparent pr-1.5">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="pointer-events-auto h-8 w-8"
+            onClick={handleCopy}
+          >
+            {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+          </Button>
+        </div>
       </div>
       {hasError && (
         <p className="mt-1 text-xs text-destructive">Invalid clip-path syntax. Press Escape to cancel.</p>
