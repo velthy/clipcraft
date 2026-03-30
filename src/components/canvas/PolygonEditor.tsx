@@ -15,6 +15,8 @@ export function PolygonEditor({ width, height, svgRef }: PolygonEditorProps) {
   const addPoint = useStore(s => s.addPolygonPoint);
   const removePoint = useStore(s => s.removePolygonPoint);
   const pushHistory = useStore(s => s.pushHistory);
+  const selectedPointIndex = useStore(s => s.selectedPointIndex);
+  const selectPoint = useStore(s => s.selectPoint);
 
   if (clipPath.type !== 'polygon') return null;
 
@@ -59,8 +61,19 @@ export function PolygonEditor({ width, height, svgRef }: PolygonEditorProps) {
     }
   }, [points, width, height, svgRef, addPoint]);
 
+  const selectedPx = selectedPointIndex !== null && selectedPointIndex < pxPoints.length
+    ? pxPoints[selectedPointIndex]
+    : null;
+  const canDelete = points.length > 3;
+
   return (
     <g>
+      {/* Invisible full-area rect to deselect on background click */}
+      <rect
+        x={0} y={0} width={width} height={height}
+        fill="transparent"
+        onClick={() => selectPoint(null)}
+      />
       {/* Edge lines — clickable for adding points */}
       <path
         d={pathD}
@@ -86,14 +99,51 @@ export function PolygonEditor({ width, height, svgRef }: PolygonEditorProps) {
           x={p.x}
           y={p.y}
           svgRef={svgRef}
+          selected={selectedPointIndex === i}
           onDragStart={pushHistory}
           onDrag={(x, y) => updatePoint(i, { x, y })}
+          onSelect={() => selectPoint(selectedPointIndex === i ? null : i)}
           onContextMenu={(e) => {
             e.preventDefault();
-            removePoint(i);
+            if (canDelete) removePoint(i);
           }}
         />
       ))}
+      {/* Delete button next to selected point */}
+      {selectedPx && canDelete && (() => {
+        const dx = selectedPx.x < 20 ? 14 : selectedPx.x > width - 20 ? -14 : 14;
+        const dy = selectedPx.y < 20 ? 14 : -14;
+        const bx = selectedPx.x + dx;
+        const by = selectedPx.y + dy;
+        return (
+          <g
+            className="cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation();
+              removePoint(selectedPointIndex!);
+            }}
+          >
+            <circle
+              cx={bx}
+              cy={by}
+              r={8}
+              fill="#ef4444"
+              stroke="#ffffff"
+              strokeWidth={1.5}
+            />
+            <text
+              x={bx}
+              y={by}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fill="#ffffff"
+              className="text-[10px] font-bold select-none"
+            >
+              ×
+            </text>
+          </g>
+        );
+      })()}
     </g>
   );
 }

@@ -1,6 +1,7 @@
 import { useStore } from '@/store';
 import { presets } from '@/lib/presets';
 import { clipPathToCss } from '@/lib/clip-path-css';
+import { Plus } from 'lucide-react';
 
 export function ShapePresets() {
   const activePresetId = useStore(s => s.activePresetId);
@@ -21,14 +22,18 @@ export function ShapePresets() {
               }`}
               onClick={() => applyPreset(preset.id)}
             >
-              <div className="relative h-10 w-10">
-                <div
-                  className="absolute inset-0 bg-muted-foreground/20"
-                />
-                <div
-                  className="absolute inset-0 bg-primary transition-[clip-path] duration-300"
-                  style={{ clipPath: css }}
-                />
+              <div className="relative flex h-10 w-10 items-center justify-center">
+                {preset.id === 'custom' ? (
+                  <Plus className="h-5 w-5 text-muted-foreground group-hover:text-foreground" />
+                ) : (
+                  <>
+                    <div className="absolute inset-0 bg-muted-foreground/20" />
+                    <div
+                      className="absolute inset-0 bg-primary transition-[clip-path] duration-300"
+                      style={{ clipPath: css }}
+                    />
+                  </>
+                )}
               </div>
               <span className="text-[10px] leading-tight text-muted-foreground group-hover:text-foreground">
                 {preset.name}

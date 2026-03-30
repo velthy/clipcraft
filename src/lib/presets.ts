@@ -71,4 +71,9 @@ export const presets: Preset[] = [
     name: 'Rounded',
     shape: { type: 'inset', top: 5, right: 5, bottom: 5, left: 5, borderRadius: '10px' },
   },
+  {
+    id: 'custom',
+    name: 'Custom',
+    shape: { type: 'polygon', points: [{ x: 45, y: 40 }, { x: 55, y: 40 }, { x: 50, y: 55 }] },
+  },
 ];

@@ -6,19 +6,22 @@ interface DraggablePointProps {
   onDrag: (x: number, y: number) => void;
   onDragStart?: () => void;
   onDragEnd?: () => void;
+  onSelect?: () => void;
   onContextMenu?: (e: React.MouseEvent) => void;
   svgRef: React.RefObject<SVGSVGElement | null>;
   variant?: 'default' | 'center' | 'radius';
+  selected?: boolean;
   label?: string;
 }
 
 export function DraggablePoint({
-  x, y, onDrag, onDragStart, onDragEnd, onContextMenu, svgRef, variant = 'default', label,
+  x, y, onDrag, onDragStart, onDragEnd, onSelect, onContextMenu, svgRef, variant = 'default', selected, label,
 }: DraggablePointProps) {
   const dragHandlers = useDrag({
     onDrag,
     onDragStart,
     onDragEnd,
+    onClickWithoutDrag: onSelect,
     containerRef: svgRef,
   });
 
@@ -42,6 +45,19 @@ export function DraggablePoint({
         className="cursor-grab active:cursor-grabbing"
         {...dragHandlers}
       />
+      {/* Selection ring */}
+      {selected && (
+        <circle
+          cx={x}
+          cy={y}
+          r={10}
+          fill="none"
+          stroke="#3b82f6"
+          strokeWidth={2}
+          strokeOpacity={0.5}
+          className="pointer-events-none"
+        />
+      )}
       {/* Visible point */}
       <circle
         cx={x}

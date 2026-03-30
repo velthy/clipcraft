@@ -22,6 +22,7 @@ interface AppState {
   background: BackgroundState;
   history: { past: ClipPathShape[]; future: ClipPathShape[] };
   activePresetId: string | null;
+  selectedPointIndex: number | null;
 
   // Actions
   setClipPath: (shape: ClipPathShape) => void;
@@ -32,6 +33,7 @@ interface AppState {
   updatePolygonPoint: (index: number, point: Point) => void;
   addPolygonPoint: (index: number, point: Point) => void;
   removePolygonPoint: (index: number) => void;
+  selectPoint: (index: number | null) => void;
 
   // Circle actions
   setCircleCenter: (center: Point) => void;
@@ -70,10 +72,11 @@ export const useStore = create<AppState>((set, get) => ({
   background: { visibleColor: '', clippedColor: '', imageDataUrl: null },
   history: { past: [], future: [] },
   activePresetId: defaultPreset.id,
+  selectedPointIndex: null,
 
   setClipPath: (shape) => {
     get().pushHistory();
-    set({ clipPath: shape, activePresetId: null });
+    set({ clipPath: shape, activePresetId: null, selectedPointIndex: null });
   },
 
   setClipPathType: (type) => {
@@ -84,14 +87,14 @@ export const useStore = create<AppState>((set, get) => ({
       ellipse: { type: 'ellipse', center: { x: 50, y: 50 }, rx: 40, ry: 25 },
       inset: { type: 'inset', top: 10, right: 10, bottom: 10, left: 10, borderRadius: '' },
     };
-    set({ clipPath: defaults[type], activePresetId: null });
+    set({ clipPath: defaults[type], activePresetId: null, selectedPointIndex: null });
   },
 
   applyPreset: (presetId) => {
     const preset = presets.find(p => p.id === presetId);
     if (!preset) return;
     get().pushHistory();
-    set({ clipPath: structuredClone(preset.shape), activePresetId: presetId });
+    set({ clipPath: structuredClone(preset.shape), activePresetId: presetId, selectedPointIndex: null });
   },
 
   updatePolygonPoint: (index, point) => {
@@ -99,7 +102,7 @@ export const useStore = create<AppState>((set, get) => ({
     if (clipPath.type !== 'polygon') return;
     const points = [...clipPath.points];
     points[index] = point;
-    set({ clipPath: { ...clipPath, points }, activePresetId: null });
+    set({ clipPath: { ...clipPath, points }, activePresetId: null, selectedPointIndex: null });
   },
 
   addPolygonPoint: (index, point) => {
@@ -108,7 +111,7 @@ export const useStore = create<AppState>((set, get) => ({
     get().pushHistory();
     const points = [...clipPath.points];
     points.splice(index, 0, point);
-    set({ clipPath: { ...clipPath, points }, activePresetId: null });
+    set({ clipPath: { ...clipPath, points }, activePresetId: null, selectedPointIndex: null });
   },
 
   removePolygonPoint: (index) => {
@@ -116,8 +119,10 @@ export const useStore = create<AppState>((set, get) => ({
     if (clipPath.type !== 'polygon' || clipPath.points.length <= 3) return;
     get().pushHistory();
     const points = clipPath.points.filter((_, i) => i !== index);
-    set({ clipPath: { ...clipPath, points }, activePresetId: null });
+    set({ clipPath: { ...clipPath, points }, activePresetId: null, selectedPointIndex: null });
   },
+
+  selectPoint: (index) => set({ selectedPointIndex: index }),
 
   setCircleCenter: (center) => {
     const { clipPath } = get();

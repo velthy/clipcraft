@@ -6,24 +6,30 @@ interface UseDragOptions {
   onDrag: (x: number, y: number) => void;
   onDragStart?: () => void;
   onDragEnd?: () => void;
+  onClickWithoutDrag?: () => void;
   containerRef: React.RefObject<SVGSVGElement | null>;
   clampToCanvas?: boolean;
 }
 
-export function useDrag({ onDrag, onDragStart, onDragEnd, containerRef, clampToCanvas = true }: UseDragOptions) {
+export function useDrag({ onDrag, onDragStart, onDragEnd, onClickWithoutDrag, containerRef, clampToCanvas = true }: UseDragOptions) {
   const isDragging = useRef(false);
+  const hasMoved = useRef(false);
 
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
     e.preventDefault();
     e.stopPropagation();
     (e.target as Element).setPointerCapture(e.pointerId);
     isDragging.current = true;
+    hasMoved.current = false;
+    // Prevent page scroll on mobile while dragging
+    document.body.style.overflow = 'hidden';
     onDragStart?.();
   }, [onDragStart]);
 
   const handlePointerMove = useCallback((e: React.PointerEvent) => {
     if (!isDragging.current || !containerRef.current) return;
     e.preventDefault();
+    hasMoved.current = true;
 
     const svg = containerRef.current;
     const rect = svg.getBoundingClientRect();
@@ -55,8 +61,13 @@ export function useDrag({ onDrag, onDragStart, onDragEnd, containerRef, clampToC
     if (!isDragging.current) return;
     (e.target as Element).releasePointerCapture(e.pointerId);
     isDragging.current = false;
+    // Restore page scroll
+    document.body.style.overflow = '';
+    if (!hasMoved.current) {
+      onClickWithoutDrag?.();
+    }
     onDragEnd?.();
-  }, [onDragEnd]);
+  }, [onDragEnd, onClickWithoutDrag]);
 
   return {
     onPointerDown: handlePointerDown,
